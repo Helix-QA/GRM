@@ -1,5 +1,11 @@
 pipeline {
     agent { label "OneS" }
+    withCredentials([
+    string(
+        credentialsId: 'grm_pass',
+        variable: 'PASSWORD'
+    )
+])
     stages {
         stage("Подготовка данных"){
             steps{
@@ -23,6 +29,7 @@ pipeline {
         stage('Получение предподписанной ссылки') {
             steps {
                 script {
+                    
                     env.foldercf = "D:\\РЕЛИЗЫ\\${folderProduct}\\cf"
                     def params = [
                         "applicationId": "${env.applicationId}",
@@ -38,7 +45,7 @@ pipeline {
                             httpMode: 'GET',
                             contentType: 'APPLICATION_JSON',
                             requestBody: jsonBody,
-                            customHeaders: [[name: 'Authorization', value: 'Basic bGFicG86Q28zamlrb20=']],
+                            customHeaders: [[name: 'Authorization', value: "Basic ${PASSWORD}"]],
                             validResponseCodes: '200:299',
                             ignoreSslErrors: true
                         )
@@ -76,19 +83,36 @@ pipeline {
         }
 		stage('Загрузка файла в объектное хранилище') {
             steps {
-                script {
-					def uploadUrl = UPLOAD_URL
-                    def filePath = "dt/1Cv8.dt" //путь к файлу
-                    // Проверка наличия файла
-                    if (!fileExists(filePath)) {
-                        error "File not found at: ${filePath}"
+               script {
+
+                    try {
+
+                        def uploadUrl = UPLOAD_URL
+                        def filePath = "dt/1Cv8.dt" // путь к файлу
+
+                        // Проверка наличия файла
+                        if (!fileExists(filePath)) {
+                            error "File not found at: ${filePath}"
+                        }
+
+                        echo "Uploading file from: ${filePath}"
+                        echo "Target URL: ${uploadUrl}"
+
+                        sh """
+                            curl --fail \
+                            -X PUT \
+                            -H "Content-Type: application/octet-stream" \
+                            --upload-file "${filePath}" \
+                            "${uploadUrl}"
+                        """
+                        echo "Upload finished successfully"
+
+                    } catch (Exception e) {
+
+                        echo "Upload failed with error: ${e.getMessage()}"
+                        error "Failed to upload file: ${e.getMessage()}"
+
                     }
-                    echo "Uploading file from: ${filePath}"
-                    echo "Target URL: ${uploadUrl}"
-					// Отправляем запрос через python 
-					sh """
-					python tools/upload_file.py "${uploadUrl}" "${filePath}"
-					"""
                 }
             }
         }
@@ -100,7 +124,7 @@ pipeline {
 							url: "https://1capp.link.1c.ru/1capp-ecw-admin/hs/ECWConfPublication/v1/setDefaultVersion?applicationId=${env.applicationId}&versionId=${env.versionID}",
 							httpMode: 'POST',
 							contentType: 'APPLICATION_JSON',
-							customHeaders: [[name: 'Authorization', value: 'Basic bGFicG86Q28zamlrb20=']],
+							customHeaders: [[name: 'Authorization', value: "Basic ${PASSWORD}"]],
 							validResponseCodes: '200:299', // Ожидаем успешные коды ответа
 							ignoreSslErrors: true // Если нужно игнорировать ошибки SSL
 						)
@@ -150,3 +174,4 @@ def messageTextError() {
 ${env.folderProduct} | ${params.version} — Ошибка при загрузке в ГРМ!
 """.stripIndent().trim()
 }
+
