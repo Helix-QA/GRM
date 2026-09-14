@@ -1,11 +1,8 @@
 pipeline {
     agent { label "OneS" }
-    withCredentials([
-    string(
-        credentialsId: 'grm_pass',
-        variable: 'PASSWORD'
-    )
-])
+    environment {
+        PASSWORD = credentials('grm_pass')
+    }
     stages {
         stage("Подготовка данных"){
             steps{
