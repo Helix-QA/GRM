@@ -42,7 +42,7 @@ pipeline {
                             httpMode: 'GET',
                             contentType: 'APPLICATION_JSON',
                             requestBody: jsonBody,
-                            customHeaders: [[name: 'Authorization', value: "Basic ${PASSWORD}"]],
+                            customHeaders: [[name: 'Authorization', value: 'Basic ' + PASSWORD]],
                             validResponseCodes: '200:299',
                             ignoreSslErrors: true
                         )
@@ -121,7 +121,7 @@ pipeline {
 							url: "https://1capp.link.1c.ru/1capp-ecw-admin/hs/ECWConfPublication/v1/setDefaultVersion?applicationId=${env.applicationId}&versionId=${env.versionID}",
 							httpMode: 'POST',
 							contentType: 'APPLICATION_JSON',
-							customHeaders: [[name: 'Authorization', value: "Basic ${PASSWORD}"]],
+							customHeaders: [[name: 'Authorization', value: 'Basic ' + PASSWORD]],
 							validResponseCodes: '200:299', // Ожидаем успешные коды ответа
 							ignoreSslErrors: true // Если нужно игнорировать ошибки SSL
 						)
