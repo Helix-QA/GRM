@@ -218,28 +218,6 @@ pipeline {
                 }
             }
         }
-        success {
-            script {
-                echo messageText()
-                def encodedText = URLEncoder.encode(messageText(), 'UTF-8')
-                httpRequest(
-                    url: "https://api.telegram.org/bot${env.botToken}/sendMessage?chat_id=${env.chatId}&text=${encodedText}",
-                    httpMode: 'GET',
-                    httpProxy: "${env.proxyUrl}"
-                )
-			}
-        }
-        failure {
-            script {
-                echo messageTextError()
-                def encodedText = URLEncoder.encode(messageTextError(), 'UTF-8')
-                httpRequest(
-                        url: "https://api.telegram.org/bot${env.botToken}/sendMessage?chat_id=${env.chatId}&text=${encodedText}",
-                        httpMode: 'GET',
-                        httpProxy: "${env.proxyUrl}"
-                    )
-            }
-        }
     }
 }
 
